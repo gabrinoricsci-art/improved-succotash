@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://fit-trackerr.onrender.com/api/:path*"
+    }
+  ]
+}
