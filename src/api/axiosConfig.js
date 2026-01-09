@@ -2,14 +2,16 @@
 import axios from "axios";
 
 /**
- * VITE_API_URL should be set in Vercel Environment Variables as:
- * https://your-backend-api.vercel.app/api
+ * API base URL - points to Render backend
  */
-const baseURL = import.meta.env.VITE_API_URL || "https://improved-succotash-q3w9.onrender.com";
+const baseURL = "https://repository-9v5a.onrender.com";
 
 const instance = axios.create({
   baseURL,
-  withCredentials: true, 
+  withCredentials: true,
+  headers: {
+    "Content-Type": "application/json",
+  }
 });
 
 // Interceptor to attach JWT token to every request
@@ -22,6 +24,27 @@ instance.interceptors.request.use(
     return config;
   },
   (error) => {
+    return Promise.reject(error);
+  }
+);
+
+// Response interceptor for error handling
+instance.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    // Better handling for common API errors
+    if (error.message === "Network Error" && !error.response) {
+      console.error(
+        "Network Error: Backend server is likely not running or the proxy is misconfigured."
+      );
+    }
+    
+    // Log unauthorized errors (401) for easier debugging
+    if (error.response?.status === 401) {
+      console.warn("Unauthorized request - token may be expired or missing.");
+      // Optional: localStorage.removeItem("token");
+    }
+
     return Promise.reject(error);
   }
 );

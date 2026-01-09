@@ -11,6 +11,7 @@ import {
   Lock,
   ArrowLeft,
   Loader2,
+  HelpCircle
 } from "lucide-react";
 import { toast } from "react-hot-toast";
 
@@ -28,14 +29,9 @@ export default function Register() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-  const [emailTaken, setEmailTaken] = useState(null);
-  const [emailVerified, setEmailVerified] = useState(false);
-  const [checkingEmail, setCheckingEmail] = useState(false);
-  const [codeSent, setCodeSent] = useState(false);
-  const [codeInput, setCodeInput] = useState("");
   const [formData, setFormData] = useState({
     fullName: "",
-    email: "",
+    username: "",
     age: "",
     weight: "",
     height: "",
@@ -43,6 +39,8 @@ export default function Register() {
     goal: "",
     password: "",
     confirmPassword: "",
+    securityQuestions: ["", "", ""],
+    securityAnswers: ["", "", ""],
   });
 
   const handleChange = (e) => {
@@ -58,6 +56,37 @@ export default function Register() {
     }
   };
 
+  const QUESTION_OPTIONS = [
+    "What is your favorite color?",
+    "What city were you born in?",
+    "What is your mother's maiden name?",
+    "What is the name of your first pet?",
+    "What is your favorite book?",
+    "What is your favorite hobby?",
+    "What was the name of your elementary school?",
+    "What was the model of your first car?",
+  ];
+
+  const handleQuestionChange = (index, value) => {
+    setFormData((prev) => {
+      const next = { ...prev };
+      const arr = [...next.securityQuestions];
+      arr[index] = value;
+      next.securityQuestions = arr;
+      return next;
+    });
+  };
+
+  const handleAnswerChange = (index, value) => {
+    setFormData((prev) => {
+      const next = { ...prev };
+      const arr = [...next.securityAnswers];
+      arr[index] = value;
+      next.securityAnswers = arr;
+      return next;
+    });
+  };
+
   const handleRegister = async (e) => {
     e.preventDefault();
 
@@ -68,10 +97,10 @@ export default function Register() {
 
     if (!formData.goal) return toast.error("Please select a fitness goal");
 
-    const allowedDomainRegex = /^[^\s@]+@(?:gmail|yahoo|outlook)\.com$/i;
-    if (!allowedDomainRegex.test(formData.email.toLowerCase())) {
+    const usernameRegex = /^[a-zA-Z0-9_-]{3,20}$/;
+    if (!usernameRegex.test(formData.username)) {
       setErrorMessage(
-        "Please use an email from @gmail.com, @yahoo.com or @outlook.com"
+        "Username must be 3-20 characters (letters, numbers, underscore, dash only)"
       );
       return;
     }
@@ -94,27 +123,30 @@ export default function Register() {
       }
     }
 
+    // Require three security questions and answers
+    if (
+      !formData.securityQuestions.every((q) => q && q.trim()) ||
+      !formData.securityAnswers.every((a) => a && a.trim())
+    ) {
+      setErrorMessage("Please select and answer all three security questions");
+      return;
+    }
+
     setErrorMessage("");
     setLoading(true);
 
     try {
-      if (!emailVerified) {
-        setErrorMessage(
-          "Please verify your email with the code sent to it before registering."
-        );
-        setLoading(false);
-        return;
-      }
-
       const payload = {
         fullName: formData.fullName,
-        email: formData.email.toLowerCase(),
+        username: formData.username.toLowerCase().trim(),
         password: formData.password,
         fitnessGoal: formData.goal,
         age: Number(formData.age),
         weightKg: Number(formData.weight),
         heightCm: Number(formData.height),
         dob: formData.birthday,
+        securityQuestions: formData.securityQuestions,
+        securityAnswers: formData.securityAnswers.map((a) => a.toLowerCase().trim()),
       };
 
       const res = await axios.post("/auth/register", payload);
@@ -129,40 +161,9 @@ export default function Register() {
     }
   };
 
-  const sendVerificationCode = async () => {
-    const email = (formData.email || "").trim().toLowerCase();
-    if (!email) return toast.error("Enter an email first");
-    try {
-      setCheckingEmail(true);
-      await axios.post("/auth/send-code", { email });
-      setCodeSent(true);
-      toast.success("Verification code sent");
-    } catch (err) {
-      toast.error(err.response?.data?.message || "Failed to send code");
-    } finally {
-      setCheckingEmail(false);
-    }
-  };
-
-  const verifyCode = async (code) => {
-    const email = (formData.email || "").trim().toLowerCase();
-    if (!email) return toast.error("Enter an email first");
-    try {
-      setCheckingEmail(true);
-      await axios.post("/auth/verify-code", { email, code });
-      setEmailVerified(true);
-      setCodeSent(false);
-      toast.success("Email verified");
-    } catch (err) {
-      toast.error(err.response?.data?.message || "Invalid code");
-    } finally {
-      setCheckingEmail(false);
-    }
-  };
-
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-      <div className="max-w-2xl w-full bg-white rounded-[2.5rem] shadow-xl p-8 border border-slate-100">
+      <div className="max-w-2xl w-full bg-white rounded-5xl shadow-xl p-8 border border-slate-100">
         <button
           onClick={() => navigate("/login")}
           className="flex items-center gap-2 text-slate-400 hover:text-indigo-600 mb-6 font-bold"
@@ -175,10 +176,7 @@ export default function Register() {
           Start your fitness journey today.
         </p>
 
-        <form
-          onSubmit={handleRegister}
-          className="grid grid-cols-1 md:grid-cols-2 gap-4"
-        >
+        <form onSubmit={handleRegister} className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {errorMessage && (
             <div className="md:col-span-2 bg-red-50 border border-red-200 text-red-700 p-3 rounded-md text-sm">
               {errorMessage}
@@ -198,85 +196,53 @@ export default function Register() {
             />
           </div>
 
-          {/* EMAIL + VERIFICATION */}
-          <div className="md:col-span-2 space-y-3">
-            <div className="relative">
-              <Mail className="absolute left-4 top-4 text-slate-400" size={18} />
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={(e) => {
-                  setEmailTaken(null);
-                  setEmailVerified(false);
-                  setCodeInput("");
-                  setCodeSent(false);
-                  handleChange(e);
-                }}
-                onBlur={async () => {
-                  const email = (formData.email || "").trim().toLowerCase();
-                  const regex =
-                    /^[^\s@]+@(?:gmail|yahoo|outlook)\.com$/i;
-                  if (!email || !regex.test(email)) return;
-                  try {
-                    setCheckingEmail(true);
-                    const res = await axios.get(
-                      `/auth/check-email?email=${encodeURIComponent(email)}`
-                    );
-                    setEmailTaken(res.data?.exists === true);
-                  } finally {
-                    setCheckingEmail(false);
-                  }
-                }}
-                placeholder="Email (Gmail/Yahoo/Outlook)"
-                className="w-full pl-12 pr-4 py-4 bg-slate-50 rounded-2xl outline-none"
-                required
-              />
-            </div>
+          {/* USERNAME */}
+          <div className="md:col-span-2 relative">
+            <Mail className="absolute left-4 top-4 text-slate-400" size={18} />
+            <input
+              type="text"
+              name="username"
+              value={formData.username}
+              onChange={handleChange}
+              placeholder="Username (3-20 characters)"
+              className="w-full pl-12 pr-4 py-4 bg-slate-50 rounded-2xl outline-none"
+              required
+            />
+          </div>
 
-            <div className="text-sm">
-              {checkingEmail && (
-                <span className="text-slate-500">Checking email…</span>
-              )}
-              {emailTaken && (
-                <span className="text-red-600">
-                  This email is already registered
-                </span>
-              )}
-              {emailVerified && (
-                <span className="text-green-600">Email verified</span>
-              )}
-            </div>
+          {/* THREE SECURITY QUESTIONS */}
+          <div className="md:col-span-2 grid grid-cols-1 gap-4">
+            {formData.securityQuestions.map((q, i) => (
+              <div key={i} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="relative">
+                  <HelpCircle className="absolute left-4 top-4 text-slate-400" size={18} />
+                  <select
+                    value={q}
+                    onChange={(e) => handleQuestionChange(i, e.target.value)}
+                    className="w-full pl-12 pr-4 py-4 bg-slate-50 rounded-2xl outline-none"
+                    required
+                  >
+                    <option value="">Select Security Question</option>
+                    {QUESTION_OPTIONS.filter(opt => !formData.securityQuestions.includes(opt) || formData.securityQuestions[i] === opt)
+                      .map((opt) => (
+                        <option key={opt} value={opt}>{opt}</option>
+                      ))}
+                  </select>
+                </div>
 
-            {!emailVerified && (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <button
-                  type="button"
-                  onClick={sendVerificationCode}
-                  disabled={checkingEmail || emailTaken}
-                  className="py-4 bg-indigo-100 text-indigo-700 rounded-2xl font-bold"
-                >
-                  Send Code
-                </button>
-
-                <input
-                  type="text"
-                  value={codeInput}
-                  onChange={(e) => setCodeInput(e.target.value)}
-                  placeholder="Verification Code"
-                  className="py-4 px-4 bg-slate-50 rounded-2xl outline-none"
-                />
-
-                <button
-                  type="button"
-                  onClick={() => verifyCode(codeInput)}
-                  disabled={!codeInput || checkingEmail}
-                  className="py-4 bg-green-100 text-green-700 rounded-2xl font-bold"
-                >
-                  Verify
-                </button>
+                <div className="relative">
+                  <Lock className="absolute left-4 top-4 text-slate-400" size={18} />
+                  <input
+                    type="text"
+                    value={formData.securityAnswers[i]}
+                    onChange={(e) => handleAnswerChange(i, e.target.value)}
+                    placeholder={`Answer for question ${i + 1}`}
+                    className="w-full pl-12 pr-4 py-4 bg-slate-50 rounded-2xl outline-none"
+                    required
+                  />
+                </div>
               </div>
-            )}
+            ))}
           </div>
 
           {/* BIRTHDAY */}
@@ -382,7 +348,7 @@ export default function Register() {
           <button
             type="submit"
             disabled={loading}
-            className="md:col-span-2 py-4 bg-indigo-600 text-white rounded-2xl font-black flex justify-center items-center"
+            className="md:col-span-2 py-4 bg-indigo-600 text-white rounded-2xl font-black flex justify-center items-center hover:bg-indigo-700 transition-colors"
           >
             {loading ? <Loader2 className="animate-spin" /> : "CREATE ACCOUNT"}
           </button>

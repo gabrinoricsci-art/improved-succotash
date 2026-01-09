@@ -224,7 +224,7 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <div className="pt-28 px-6 max-w-7xl mx-auto pb-20">
+      <div className="pt-28 px-4 sm:px-6 md:px-8 max-w-7xl mx-auto pb-20">
         <h1 className="text-3xl font-semibold mb-2">
           Welcome back, {user.fullName || "Fitness Enthusiast"}
         </h1>

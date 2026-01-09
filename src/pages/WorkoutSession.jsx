@@ -206,26 +206,26 @@ export default function WorkoutSession() {
     : BREAK_DURATION;
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-      {/* FRAME WIDTH: max-w-2xl keeps it wide. Reduced padding to p-6 for a tighter fit */}
-      <div className="max-w-2xl w-full bg-white rounded-[2.5rem] shadow-2xl shadow-slate-200 overflow-hidden border border-slate-100 flex flex-col">
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 sm:p-6 md:p-8">
+      {/* FRAME WIDTH: responsive max width */}
+      <div className="max-w-3xl md:max-w-2xl w-full bg-white rounded-5xl shadow-2xl shadow-slate-200 overflow-hidden border border-slate-100 flex flex-col">
         
         <div className="h-1.5 w-full bg-slate-100">
           <div className="h-full bg-emerald-500 transition-all duration-700" style={{ width: `${overallProgress}%` }} />
         </div>
 
-        <div className="p-8 flex flex-col items-center">
+        <div className="p-6 md:p-8 flex flex-col items-center">
           {/* HEADER (Reduced margin-bottom) */}
           <div className="text-center mb-6 w-full">
             <span className="bg-emerald-50 text-emerald-600 px-4 py-1 rounded-full text-[11px] font-black uppercase tracking-widest">
               Exercise {currentIndex + 1} of {workout.exercises.length}
             </span>
-            <h2 className="text-2xl font-black text-slate-800 mt-2 line-clamp-1">{workout.name}</h2>
+            <h2 className="text-lg md:text-2xl font-black text-slate-800 mt-2 line-clamp-1">{workout.name}</h2>
           </div>
 
-          {/* MAIN CIRCLE TIMER (Resized from w-80 to w-64) */}
+          {/* MAIN CIRCLE TIMER (Responsive sizes) */}
           <div className="relative flex justify-center items-center mb-6">
-            <svg className="w-64 h-64 transform -rotate-90">
+            <svg className="w-48 h-48 md:w-64 md:h-64 transform -rotate-90">
               <circle cx="128" cy="128" r="118" stroke="currentColor" strokeWidth="10" fill="transparent" className="text-slate-50" />
               <circle 
                 cx="128" cy="128" r="118" stroke="currentColor" strokeWidth="10" fill="transparent"
@@ -236,24 +236,24 @@ export default function WorkoutSession() {
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="text-6xl font-black text-slate-800 font-mono tracking-tighter">
+              <span className="text-4xl md:text-6xl font-black text-slate-800 font-mono tracking-tighter">
                 {isCountdown ? countdown : formatTime(timeLeft)}
               </span>
-              <span className={`text-[10px] font-bold uppercase mt-1 tracking-[0.2em] ${isBreak ? 'text-amber-500' : 'text-slate-400'}`}>
+              <span className={`text-[10px] md:text-[10px] font-bold uppercase mt-1 tracking-[0.2em] ${isBreak ? 'text-amber-500' : 'text-slate-400'}`}>
                 {isCountdown ? "Get Ready" : isBreak ? "Rest Time" : "Work Time"}
               </span>
             </div>
           </div>
 
           {/* EXERCISE INFO CARD (Reduced padding and margins) */}
-          <div className={`w-full rounded-[1.5rem] p-5 mb-6 border transition-all duration-300 ${isBreak ? 'bg-amber-50 border-amber-100' : 'bg-slate-50 border-slate-100'}`}>
+          <div className={`w-full rounded-3xl p-4 md:p-5 mb-6 border transition-all duration-300 ${isBreak ? 'bg-amber-50 border-amber-100' : 'bg-slate-50 border-slate-100'}`}>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <div className={`p-3 rounded-xl shadow-sm ${isBreak ? 'bg-white text-amber-500' : 'bg-white text-emerald-500'}`}>
                   {isBreak ? <Timer size={24} /> : <Award size={24} />}
                 </div>
                 <div>
-                  <h4 className="text-slate-800 font-black text-lg">
+                  <h4 className="text-slate-800 font-black text-base md:text-lg">
                     {isBreak ? "Next Up" : currentExercise.name}
                   </h4>
                   <p className="text-slate-500 text-xs font-bold">
@@ -266,7 +266,7 @@ export default function WorkoutSession() {
                 <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest mb-1">
                     {isBreak ? "Next Duration" : "Next Rest"}
                 </p>
-                <p className="text-slate-800 font-mono font-bold text-lg">
+                <p className="text-slate-800 font-mono font-bold text-base md:text-lg">
                   {formatTime(targetTimeValue)}
                 </p>
               </div>
@@ -276,24 +276,24 @@ export default function WorkoutSession() {
           {/* CONTROLS (Reduced spacing) */}
           <div className="w-full space-y-3">
             {!started ? (
-              <button onClick={handleStartWorkout} className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-black py-4 rounded-2xl transition shadow-lg flex items-center justify-center gap-3 text-lg">
-                <Play size={20} fill="currentColor" /> START WORKOUT
+              <button onClick={handleStartWorkout} className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-black py-3 md:py-4 rounded-2xl transition shadow-lg flex items-center justify-center gap-3 text-base md:text-lg">
+                <Play size={18} fill="currentColor" /> START WORKOUT
               </button>
             ) : (
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button 
                   onClick={() => setIsRunning(!isRunning)} 
                   disabled={isCountdown}
-                  className={`py-4 rounded-2xl font-black transition flex items-center justify-center gap-2 text-md ${isRunning ? 'bg-slate-800 text-white shadow-md' : 'bg-emerald-500 text-white shadow-md'}`}
+                  className={`py-3 md:py-4 rounded-2xl font-black transition flex items-center justify-center gap-2 text-md ${isRunning ? 'bg-slate-800 text-white shadow-md' : 'bg-emerald-500 text-white shadow-md'}`}
                 >
-                  {isRunning ? <><Pause size={20} fill="currentColor" /> PAUSE</> : <><Play size={20} fill="currentColor" /> RESUME</>}
+                  {isRunning ? <><Pause size={18} fill="currentColor" /> PAUSE</> : <><Play size={18} fill="currentColor" /> RESUME</>}
                 </button>
                 <button 
                   onClick={handleNext} 
                   disabled={isCountdown}
-                  className="bg-white border-2 border-slate-100 hover:border-slate-200 text-slate-700 py-4 rounded-2xl font-black transition flex items-center justify-center gap-2 text-md"
+                  className="bg-white border-2 border-slate-100 hover:border-slate-200 text-slate-700 py-3 md:py-4 rounded-2xl font-black transition flex items-center justify-center gap-2 text-md"
                 >
-                  <SkipForward size={20} /> SKIP
+                  <SkipForward size={18} /> SKIP
                 </button>
               </div>
             )}

@@ -12,13 +12,15 @@ import WorkoutSession from "./pages/WorkoutSession";
 import WorkoutComplete from "./pages/WorkoutComplete";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
+import ResponsiveContainer from "./components/ResponsiveContainer";
 
 function App() {
   const isAuthenticated = !!localStorage.getItem("token");
 
   return (
     <Router>
-      <Routes>
+      <ResponsiveContainer>
+        <Routes>
         {/* Root route - redirect to login or dashboard */}
         <Route path="/" element={isAuthenticated ? <Navigate to="/dashboard" /> : <Login />} />
 
@@ -99,7 +101,8 @@ function App() {
           path="*"
           element={isAuthenticated ? <Navigate to="/dashboard" /> : <Navigate to="/login" />}
         />
-      </Routes>
+        </Routes>
+      </ResponsiveContainer>
     </Router>
   );
 }

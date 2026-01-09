@@ -46,7 +46,7 @@ export default function ResetPassword() {
   if (isSuccess) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
-        <div className="w-full max-w-md bg-white p-10 rounded-[2.5rem] shadow-xl text-center border border-slate-100">
+        <div className="w-full max-w-md bg-white p-10 rounded-5xl shadow-xl text-center border border-slate-100">
           <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
             <CheckCircle2 size={40} className="animate-bounce" />
           </div>
@@ -60,7 +60,7 @@ export default function ResetPassword() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4 font-sans">
-      <div className="w-full max-w-md bg-white p-8 rounded-[3rem] shadow-2xl shadow-slate-200 border border-white">
+      <div className="w-full max-w-md bg-white p-8 rounded-6xl shadow-2xl shadow-slate-200 border border-white">
         <div className="mb-8">
           <div className="w-12 h-12 bg-indigo-600 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-indigo-200">
             <ShieldCheck className="text-white" size={28} />

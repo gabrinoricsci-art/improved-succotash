@@ -77,6 +77,12 @@ export default function Profile() {
   const handleUpdateProfile = async (e) => {
     e.preventDefault();
     const loadingToast = toast.loading("Updating profile...");
+    // validate username if provided
+    const usernameRegex = /^[a-zA-Z0-9_-]{3,20}$/;
+    if (editData.username && !usernameRegex.test(editData.username)) {
+      toast.error("Username must be 3-20 characters (letters, numbers, underscore, dash only)", { id: loadingToast });
+      return;
+    }
     try {
       const payload = { ...editData };
       // Don't send empty password strings
@@ -141,18 +147,18 @@ export default function Profile() {
       <div className="pt-28 px-4 pb-20 max-w-5xl mx-auto">
         
         {/* Profile Header */}
-        <div className="bg-white rounded-[2.5rem] shadow-sm border border-slate-100 p-8 flex flex-col md:flex-row items-center gap-8 relative overflow-hidden">
+        <div className="bg-white rounded-5xl shadow-sm border border-slate-100 p-6 md:p-8 flex flex-col md:flex-row items-center gap-6 md:gap-8 relative overflow-hidden">
           <div className="absolute top-0 left-0 w-full h-2 bg-indigo-500"></div>
           
           <div className="relative group">
-            <div className="bg-indigo-600 w-32 h-32 rounded-[2rem] flex items-center justify-center text-white text-5xl font-black shadow-xl shadow-indigo-100 rotate-3 group-hover:rotate-0 transition-all duration-300 uppercase">
+            <div className="bg-indigo-600 w-24 h-24 md:w-32 md:h-32 rounded-4xl flex items-center justify-center text-white text-3xl md:text-5xl font-black shadow-xl shadow-indigo-100 rotate-3 group-hover:rotate-0 transition-all duration-300 uppercase">
               {user.fullName?.[0] || "U"}
             </div>
           </div>
 
           <div className="flex-1 text-center md:text-left">
-            <h1 className="text-4xl font-black text-slate-900 leading-none mb-2">{user.fullName}</h1>
-            <p className="text-indigo-600 font-bold tracking-tight mb-4 opacity-70">@{user.username || "user"}</p>
+            <h1 className="text-2xl md:text-4xl font-black text-slate-900 leading-none mb-2">{user.fullName}</h1>
+            <p className="text-indigo-600 font-bold tracking-tight mb-4 opacity-80">@{user.username || "user"}</p>
             <div className="flex flex-wrap justify-center md:justify-start gap-4 text-sm font-bold text-slate-500">
                <span className="bg-slate-50 border border-slate-100 px-4 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm"><UserIcon size={14}/> {user.age || "--"} years</span>
                <span className="bg-slate-50 border border-slate-100 px-4 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm"><ShieldCheck size={14}/> {user.fitnessGoal || "No Goal"}</span>
@@ -172,7 +178,7 @@ export default function Profile() {
         {/* Stats Grid */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 mt-10">
           {statCards.map((stat, idx) => (
-            <div key={idx} className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm flex flex-col items-center group hover:border-indigo-200 transition-all hover:shadow-md">
+            <div key={idx} className="bg-white p-6 rounded-4xl border border-slate-100 shadow-sm flex flex-col items-center group hover:border-indigo-200 transition-all hover:shadow-md">
               <div className={`${stat.bg} ${stat.color} p-4 rounded-2xl mb-4 group-hover:scale-110 transition-transform`}>
                 <stat.icon size={28} />
               </div>
@@ -185,7 +191,7 @@ export default function Profile() {
 
         {/* Details Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-10">
-          <div className="bg-white rounded-[2.5rem] p-8 border border-slate-100 shadow-sm">
+          <div className="bg-white rounded-5xl p-8 border border-slate-100 shadow-sm">
             <h3 className="text-xl font-black text-slate-900 mb-6 flex items-center gap-3">
                 <div className="w-2 h-6 bg-indigo-500 rounded-full"></div> Personal Info
             </h3>
@@ -203,7 +209,7 @@ export default function Profile() {
             </div>
           </div>
 
-          <div className="bg-white rounded-[2.5rem] p-8 border border-slate-100 shadow-sm">
+          <div className="bg-white rounded-5xl p-8 border border-slate-100 shadow-sm">
             <h3 className="text-xl font-black text-slate-900 mb-6 flex items-center gap-3">
                 <div className="w-2 h-6 bg-green-500 rounded-full"></div> Body Metrics
             </h3>
@@ -233,8 +239,8 @@ export default function Profile() {
 
       {/* --- EDIT MODAL --- */}
       {isEditModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4">
-          <div className="bg-white rounded-[3rem] shadow-2xl max-w-lg w-full p-10 relative animate-in fade-in zoom-in duration-300">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-100 p-4">
+          <div className="bg-white rounded-6xl shadow-2xl max-w-lg w-full p-10 relative animate-in fade-in zoom-in duration-300">
             <button onClick={() => setIsEditModalOpen(false)} className="absolute top-8 right-8 text-slate-400 hover:text-slate-600 p-2 bg-slate-50 rounded-full transition-colors">
               <X size={20} />
             </button>
@@ -243,6 +249,10 @@ export default function Profile() {
             <p className="text-slate-500 font-medium mb-10 tracking-tight">Updating your stats helps us track progress better.</p>
             
             <form onSubmit={handleUpdateProfile} className="space-y-6">
+              <div className="space-y-2">
+                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Username</label>
+                <input type="text" className="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all font-bold text-slate-700" value={editData.username || ""} onChange={(e) => setEditData({...editData, username: e.target.value})} />
+              </div>
               <div className="space-y-2">
                 <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Full Name</label>
                 <input type="text" className="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all font-bold text-slate-700" value={editData.fullName || ""} onChange={(e) => setEditData({...editData, fullName: e.target.value})} />

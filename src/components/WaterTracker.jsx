@@ -33,10 +33,10 @@ export default function WaterTracker({ waterData = {}, logWater = () => {} }) {
         <h3 className="font-bold text-lg text-slate-800">Hydration</h3>
       </div>
 
-      <div className="grid grid-cols-5 sm:grid-cols-10 gap-3 mb-4">
+      <div className="flex flex-wrap gap-3 mb-4">
         {[...Array(MAX_WATER_CUPS)].map((_, index) => (
-          <div key={index} className="aspect-3/4 border-2 border-blue-200 rounded-b-xl relative cursor-pointer transition-all duration-300 hover:scale-110 overflow-hidden bg-slate-50" onClick={() => handleGlassClick(index)}>
-            <div className={`absolute bottom-0 w-full bg-blue-400 transition-all duration-700 ease-in-out`} style={{ height: index < waterCupsFilled ? '100%' : '0%' }}></div>
+          <div key={index} className="w-[18%] min-w-12 sm:w-[9%] border-2 border-blue-200 rounded-b-xl relative cursor-pointer transition-all duration-300 hover:scale-105 overflow-hidden bg-slate-50" onClick={() => handleGlassClick(index)}>
+            <div className={`absolute bottom-0 w-full bg-blue-400 transition-all duration-700 ease-in-out`} style={{ height: index < waterCupsFilled ? '100%' : '0%' }} aria-hidden={index >= waterCupsFilled}></div>
             {index < waterCupsFilled && <CheckCircle size={14} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-white" />}
           </div>
         ))}

@@ -50,7 +50,7 @@ export default function WorkoutCategory() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <div className="pt-16 px-6 pb-12 max-w-7xl mx-auto">
+      <div className="pt-16 px-4 sm:px-6 md:px-8 pb-12 max-w-7xl mx-auto">
         
         {/* HEADER SECTION: Centered */}
         <div className="text-center mb-12">
@@ -78,7 +78,7 @@ export default function WorkoutCategory() {
 
         {/* WORKOUT CARDS GRID */}
         {workouts.length === 0 ? (
-          <div className="bg-white rounded-[2rem] p-20 text-center border border-slate-100 shadow-sm">
+          <div className="bg-white rounded-4xl p-20 text-center border border-slate-100 shadow-sm">
             <p className="text-slate-400 font-bold">No sessions found in this category.</p>
           </div>
         ) : (
@@ -89,7 +89,7 @@ export default function WorkoutCategory() {
               return (
                 <div
                   key={w._id || w.id || w.name}
-                  className="group bg-white rounded-[1.5rem] p-6 shadow-lg shadow-slate-200/50 border border-transparent hover:border-emerald-100 transition-all duration-300 flex flex-col"
+                  className="group bg-white rounded-3xl p-6 shadow-lg shadow-slate-200/50 border border-transparent hover:border-emerald-100 transition-all duration-300 flex flex-col"
                 >
                   {/* Top Row: Intensity Tag */}
                   <div className="mb-4">
@@ -102,12 +102,12 @@ export default function WorkoutCategory() {
                   <h2 className="text-xl md:text-2xl font-black text-slate-900 leading-tight mb-2 group-hover:text-emerald-500 transition-colors duration-300">
                     {w.name}
                   </h2>
-                  <p className="text-slate-400 text-sm font-medium mb-6 flex-grow line-clamp-2">
+                  <p className="text-slate-400 text-sm font-medium mb-6 grow line-clamp-2">
                     {w.description || `Optimized ${w.intensity?.toLowerCase()} routine for maximum efficiency.`}
                   </p>
 
                   {/* STATS Bar: Matches WorkoutSession layout */}
-                  <div className="grid grid-cols-3 gap-4 py-4 px-2 bg-slate-50 rounded-2xl border border-slate-100 mb-6">
+                  <div className="grid grid-cols-3 gap-4 py-4 px-2 bg-slate-50 rounded-3xl border border-slate-100 mb-6">
                     <div className="flex flex-col items-center justify-center border-r border-slate-200">
                       <Clock size={16} className="text-slate-400 mb-1" />
                       <span className="font-black text-xs text-slate-700">{w.total_duration_minutes || 0}m</span>

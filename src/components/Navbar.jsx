@@ -65,7 +65,7 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="bg-white shadow-md px-4 md:px-6 py-3 flex items-center justify-between w-full fixed top-0 left-0 z-[60]">
+      <header className="bg-white shadow-md px-4 md:px-6 py-3 flex items-center justify-between w-full fixed top-0 left-0 z-60">
         {/* Brand Logo */}
         <div
           className="flex items-center gap-2 cursor-pointer z-50"
@@ -120,10 +120,12 @@ export default function Navbar() {
 
         {/* Mobile Menu Toggle */}
         <div className="md:hidden flex items-center gap-4">
-           {unread > 0 && <span className="bg-red-500 w-2 h-2 rounded-full"></span>}
+           {unread > 0 && <span className="bg-red-500 w-2 h-2 rounded-full" aria-hidden="true"></span>}
           <button 
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             className="text-gray-700 p-1"
+            aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isMenuOpen}
           >
             {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
           </button>
@@ -131,9 +133,9 @@ export default function Navbar() {
       </header>
 
       {/* Mobile Sidebar / Overlay */}
-      <div className={`fixed inset-0 bg-black/50 z-[55] transition-opacity duration-300 md:hidden ${isMenuOpen ? "opacity-100 visible" : "opacity-0 invisible"}`} onClick={() => setIsMenuOpen(false)} />
+      <div className={`fixed inset-0 bg-black/50 z-55 transition-opacity duration-300 md:hidden ${isMenuOpen ? "opacity-100 visible" : "opacity-0 invisible"}`} onClick={() => setIsMenuOpen(false)} />
       
-      <div className={`fixed top-0 right-0 h-full w-64 bg-white z-[56] shadow-2xl transform transition-transform duration-300 ease-in-out md:hidden ${isMenuOpen ? "translate-x-0" : "translate-x-full"}`}>
+      <div className={`fixed top-0 right-0 h-full w-3/4 max-w-xs sm:max-w-sm bg-white z-56 shadow-2xl transform transition-transform duration-300 ease-in-out md:hidden ${isMenuOpen ? "translate-x-0" : "translate-x-full"}`} role="dialog" aria-modal="true" aria-label="Mobile menu">
         <div className="pt-20 px-6 flex flex-col gap-6">
           <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Menu</p>
           {navItems.map((item) => (
@@ -167,7 +169,7 @@ export default function Navbar() {
       </div>
       
       {/* Spacer to push content below fixed header */}
-      <div className="h-[64px]" />
+      <div className="h-16" />
     </>
   );
 }

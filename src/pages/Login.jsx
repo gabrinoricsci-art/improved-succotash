@@ -1,11 +1,11 @@
 import { useState } from "react";
 import axios from "../api/axiosConfig";
 import { Link, useNavigate } from "react-router-dom";
-import { Mail, Lock, Loader2, ArrowRight, Activity } from "lucide-react";
+import { User, Lock, Loader2, ArrowRight, Activity } from "lucide-react";
 import { toast } from "react-hot-toast";
 
 export default function Login() {
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -14,15 +14,15 @@ export default function Login() {
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    if (!email || !password) {
-      setErrorMessage("Please enter both email and password.");
+    if (!username || !password) {
+      setErrorMessage("Please enter both username and password.");
       return;
     }
 
     try {
       setLoading(true);
       // ✅ FIXED: Removed "/api" to avoid /api/api/ 404 error
-      const res = await axios.post("/auth/login", { email, password });
+      const res = await axios.post("/auth/login", { username, password });
       
       localStorage.setItem("token", res.data.token);
       setErrorMessage("");
@@ -33,9 +33,9 @@ export default function Login() {
       const serverMsg = err.response?.data?.message || "Login failed";
       // Map server message to friendlier errors when possible
       if (err.response?.status === 400 && serverMsg === 'Invalid credentials') {
-        setErrorMessage('Incorrect email or password.');
+        setErrorMessage('Incorrect username or password.');
       } else if (err.response?.status === 404) {
-        setErrorMessage('Email not registered.');
+        setErrorMessage('Username not found.');
       } else {
         setErrorMessage(serverMsg);
       }
@@ -47,10 +47,10 @@ export default function Login() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#f8fafc] px-4 font-sans">
-      <div className="w-full max-w-[400px]">
-        <div className="bg-white rounded-[2.5rem] shadow-2xl shadow-slate-200 border border-slate-100 overflow-hidden">
+      <div className="w-full max-w-[400px] px-4 sm:px-6">
+        <div className="bg-white rounded-5xl shadow-2xl shadow-slate-200 border border-slate-100 overflow-hidden">
           
-          <div className="pt-10 pb-6 px-8 text-center bg-white">
+          <div className="pt-10 pb-6 px-6 sm:px-8 text-center bg-white">
             <div className="inline-flex items-center justify-center w-12 h-12 bg-indigo-600 rounded-2xl shadow-lg shadow-indigo-100 mb-3">
               <Activity className="text-white" size={24} />
             </div>
@@ -72,16 +72,16 @@ export default function Login() {
               
               <div className="space-y-1.5">
                 <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">
-                  Email Address
+                  Username
                 </label>
                 <div className="relative group">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-500 transition-colors" size={18} />
+                  <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-500 transition-colors" size={18} />
                   <input
-                    type="email"
-                    placeholder="name@email.com"
+                    type="text"
+                    placeholder="your_username"
                     className="w-full pl-11 pr-4 py-3.5 bg-slate-50 border border-slate-100 rounded-2xl focus:bg-white focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all text-sm font-medium text-slate-700 outline-none"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
                     required
                   />
                 </div>

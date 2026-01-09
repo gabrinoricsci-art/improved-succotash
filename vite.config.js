@@ -2,22 +2,19 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-// ✅ FIX: Replace this with your current computer IP (the one from ipconfig)
-const NETWORK_IP = "https://improved-succotash-q3w9.onrender.com"; 
-
+// https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
   ],
   server: {
-    // ✅ FIXED: This allows your phone/network to see the Vite server
-    host: '0.0.0.0', 
+    host: '0.0.0.0',
     port: 5173,
     proxy: {
+      // Updated to point to your live Render backend
       '/api': {
-        // ✅ FIXED: Point to the Network IP so other devices can reach the backend
-        target: `https://improved-succotash-q3w9.onrender.com`,
+        target: 'https://repository-9v5a.onrender.com',
         changeOrigin: true,
         secure: false,
       },

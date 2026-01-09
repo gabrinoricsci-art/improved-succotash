@@ -39,6 +39,9 @@ export default function MealPlanner({ onMealPlanCreated }) {
     const [firebaseMeals, setFirebaseMeals] = useState([]);
     const [activeTab, setActiveTab] = useState(getInitialActiveTab());
 
+    const [mealSelectionOpen, setMealSelectionOpen] = useState(false);
+    const [pendingRecipe, setPendingRecipe] = useState(null);
+
     const token = localStorage.getItem("token");
 
     useEffect(() => { localStorage.setItem('mealPlannerActiveTab', activeTab); }, [activeTab]);
@@ -366,6 +369,14 @@ export default function MealPlanner({ onMealPlanCreated }) {
 
     const handleAddToPlan = async (recipe) => {
         if (!token) { navigate("/login"); return; }
+        setPendingRecipe(recipe);
+        setMealSelectionOpen(true);
+    };
+
+    const handleConfirmMealSelection = async (mealType) => {
+        if (!pendingRecipe) return;
+        setMealSelectionOpen(false);
+        
         try {
             let plan = activePlan;
             
@@ -384,18 +395,18 @@ export default function MealPlanner({ onMealPlanCreated }) {
                     return toast.error("Could not create a plan for the selected date.");
                 }
             }
-            
-            const mealType = (window.prompt(`Add ${recipe.name} to which meal? (breakfast, lunch, dinner, snacks)`, "lunch") || "").toLowerCase();
-            if (!["breakfast", "lunch", "dinner", "snacks"].includes(mealType)) {
-                return toast.error("Invalid meal type selected. Please try again.");
-            }
 
             const mealObj = {
-                name: recipe.name || "Meal", description: recipe.description || recipe.desc || "",
-                calories: Math.round(Number(recipe.calories) || 0), protein: Math.round(Number(recipe.protein) || 0),
-                carbs: Number(recipe.carbs) || 0, fat: Number(recipe.fat) || 0,
-                prep_time: Number(recipe.prep_time) || 0, servings: Number(recipe.servings) || 1,
-                category_id: Number(recipe.category_id) || 0, tags: recipe.tags || [],
+                name: pendingRecipe.name || "Meal", 
+                description: pendingRecipe.description || pendingRecipe.desc || "",
+                calories: Math.round(Number(pendingRecipe.calories) || 0), 
+                protein: Math.round(Number(pendingRecipe.protein) || 0),
+                carbs: Number(pendingRecipe.carbs) || 0, 
+                fat: Number(pendingRecipe.fat) || 0,
+                prep_time: Number(pendingRecipe.prep_time) || 0, 
+                servings: Number(pendingRecipe.servings) || 1,
+                category_id: Number(pendingRecipe.category_id) || 0, 
+                tags: pendingRecipe.tags || [],
             };
 
             const res = await axios.patch(`/mealPlans/${plan._id}/meals`, { mealType, meal: mealObj }, { headers: { Authorization: `Bearer ${token}` } });
@@ -404,15 +415,17 @@ export default function MealPlanner({ onMealPlanCreated }) {
             setMealPlans((prev) => prev.map((p) => (p._id === updated._id ? updated : p)));
             setDate(new Date(updated.date).toISOString().slice(0, 10)); 
             setActiveTab("planner");
+            setPendingRecipe(null);
 
             fetchNotificationsCount();
             window.dispatchEvent(new Event("notifications:updated"));
             window.dispatchEvent(new Event("mealplans:updated"));
-            toast.success(`Successfully added ${recipe.name} to ${mealType}. Viewing the updated plan.`);
+            toast.success(`Successfully added ${pendingRecipe.name} to ${mealType}. Viewing the updated plan.`);
 
         } catch (err) {
             console.error("Failed to add recipe to plan:", err.response?.data || err);
             toast.error("Failed to add recipe to plan.");
+            setPendingRecipe(null);
         }
     };
 
@@ -444,7 +457,7 @@ export default function MealPlanner({ onMealPlanCreated }) {
         <div className="min-h-screen bg-gray-50">
             <Toaster />
 
-            <div className="pt-28 max-w-7xl mx-auto px-8 pb-16">
+            <div className="pt-28 px-4 sm:px-6 md:px-8 max-w-7xl mx-auto pb-16">
                 <div className="flex justify-between items-center mb-6">
                     <div>
                         <h1 className="text-3xl font-bold text-gray-900">Meal Planner</h1>
@@ -817,6 +830,39 @@ export default function MealPlanner({ onMealPlanCreated }) {
                                 )}
                             </button>
                             </form>
+                        </div>
+                    </div>
+                )}
+
+                {mealSelectionOpen && pendingRecipe && (
+                    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                        <div className="bg-white rounded-2xl w-full max-w-sm shadow-xl p-6">
+                            <h3 className="text-xl font-bold text-gray-900 mb-2">Select Meal Type</h3>
+                            <p className="text-sm text-gray-600 mb-6">
+                                Add <span className="font-semibold">{pendingRecipe.name}</span> to which meal?
+                            </p>
+                            
+                            <div className="grid grid-cols-2 gap-3 mb-4">
+                                {["breakfast", "lunch", "dinner", "snacks"].map((meal) => (
+                                    <button
+                                        key={meal}
+                                        onClick={() => handleConfirmMealSelection(meal)}
+                                        className="py-3 px-4 bg-gradient-to-b from-indigo-50 to-indigo-100 hover:from-indigo-100 hover:to-indigo-200 text-indigo-700 font-semibold rounded-lg transition shadow-sm capitalize"
+                                    >
+                                        {meal}
+                                    </button>
+                                ))}
+                            </div>
+
+                            <button
+                                onClick={() => {
+                                    setMealSelectionOpen(false);
+                                    setPendingRecipe(null);
+                                }}
+                                className="w-full py-2 px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition"
+                            >
+                                Cancel
+                            </button>
                         </div>
                     </div>
                 )}

@@ -61,7 +61,7 @@ export default function Workout() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <div className="pt-16 px-6 pb-10 max-w-6xl mx-auto">
+      <div className="pt-16 px-4 sm:px-6 md:px-8 pb-10 max-w-6xl mx-auto">
         
         {/* HEADER: Centered & High Contrast */}
         <div className="mb-12 text-center relative">
@@ -89,7 +89,7 @@ export default function Workout() {
                 onClick={() => navigate(cat.route)}
                 className="group relative flex flex-col"
               >
-                <div className="h-full rounded-[1.5rem] bg-white p-8 shadow-lg shadow-slate-200/50 border border-transparent group-hover:border-emerald-100 transition-all duration-500 flex flex-col items-start text-left">
+                <div className="h-full rounded-3xl bg-white p-8 shadow-lg shadow-slate-200/50 border border-transparent group-hover:border-emerald-100 transition-all duration-500 flex flex-col items-start text-left">
                   
                   {/* Icon Box */}
                   <div className="w-14 h-14 rounded-2xl bg-slate-50 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500">
